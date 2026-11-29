@@ -564,7 +564,7 @@ class SynraPay extends PaymentModule
         ]);
         $option = new PaymentOption();
         $option->setModuleName($this->name)
-            ->setCallToActionText($this->l('Credit / Debit card'))
+            ->setCallToActionText($this->l('Apple Pay / Cards'))
             ->setLogo(Media::getMediaPath(_PS_MODULE_DIR_ . $this->name . '/logo.png'))
             ->setAdditionalInformation($this->context->smarty->fetch('module:' . $this->name . '/views/templates/hook/payment_option.tpl'))
             ->setForm($this->context->smarty->fetch('module:' . $this->name . '/views/templates/hook/payment_form.tpl'));
