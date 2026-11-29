@@ -48,7 +48,7 @@ class SynraPay extends PaymentModule
         parent::__construct();
 
         $this->displayName = $this->l('SynraPay — Credit / Debit card');
-        $this->description = $this->l('Visa, Mastercard and American Express on your checkout page with SynraPay\'s secure card fields.');
+        $this->description = $this->l('Credit and debit card payments on your checkout page with SynraPay\'s secure card fields.');
         $this->confirmUninstall = $this->l('Remove SynraPay? Orders already paid keep their SynraPay references.');
     }
 
@@ -558,7 +558,7 @@ class SynraPay extends PaymentModule
         }
         $this->context->smarty->assign([
             'synrapay_test'        => $this->env() !== 'live',
-            'synrapay_description' => $this->l('Visa, Mastercard and American Express accepted. Secured by SynraPay.'),
+            'synrapay_description' => $this->l('Pay securely online using your credit or debit card through SynraPay.'),
             'synrapay_secure'      => $this->l('Your card details are entered in SynraPay\'s secure frame and are never seen by this store. Payments processed by SynraPay.'),
             'synrapay_confirm_url' => $this->context->link->getModuleLink($this->name, 'confirm', [], true),
         ]);

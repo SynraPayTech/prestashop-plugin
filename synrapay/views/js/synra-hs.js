@@ -128,13 +128,19 @@
         var host = $('synra-pay-fields');
         if (state.fields) { try { state.fields.destroy(); } catch (e) {} }
         host.textContent = '';
+        var appleEl = $('synra-pay-apple');
+        if (appleEl) appleEl.textContent = '';
         // 3-D Secure runs over this page and nothing redirects: the shop confirms the ORDER;
         // what the fields say about the outcome is only shown.
-        state.fields = HS.mount({
+        var options = {
           clientToken: r.clientToken,
           container: host,
           onReady: function () { skeleton(false); state.complete = true; setStatus(state.notice || '', state.notice ? 'error' : ''); state.notice = null; },
-          onCompleted: function (res) { if (state.resultWaiter) { var fn = state.resultWaiter; state.resultWaiter = null; fn(res || {}); } },
+          onCompleted: function (res) {
+            // Apple Pay was sent: the ORDER's status decides, exactly as after a card.
+            if (res && res.method === 'apple_pay') { applePaySent(); return; }
+            if (state.resultWaiter) { var fn = state.resultWaiter; state.resultWaiter = null; fn(res || {}); }
+          },
           onError: function (e) {
             e = e || {};
             // The session timing out under the payment-failed panel must not close it: Retry opens a new one.
@@ -144,9 +150,34 @@
             if (e.displayed || state.busy) return;
             setError((e.message || 'The card fields reported a problem.') + (e.reference ? ' Reference: ' + e.reference : ''));
           }
-        });
+        };
+        // Apple Pay, when SynraPay offered it for this order: its button goes above the card.
+        if (r.applePay && appleEl) {
+          options.applePay = r.applePay;
+          options.applePayContainer = appleEl;
+          // The shop's own conditions (terms of service) must be accepted first, as for its order button.
+          options.applePayBeforeSend = function () {
+            var boxes = d.querySelectorAll('#conditions-to-approve input[type="checkbox"]');
+            for (var i = 0; i < boxes.length; i++) if (!boxes[i].checked) return Promise.reject(new Error(i18n.terms || 'Please accept the terms of service to pay.'));
+            if (state.busy || state.failed) return Promise.reject(new Error(i18n.notReady || 'The payment form is not ready.'));
+            return Promise.resolve(true);
+          };
+        }
+        state.fields = HS.mount(options);
       });
     }).catch(function (e) { setError(e.message); });
+  }
+
+  /* An Apple Pay payment was sent: the shop confirms the ORDER, as after a card. */
+  function applePaySent() {
+    if (state.busy) return;
+    setBusy(true, i18n.confirming); setStatus(i18n.confirming, 'muted');
+    confirm(0, false).then(function (out) {
+      if (out.redirect) { w.location.assign(out.redirect); return; }
+      setBusy(false);
+      if (out.refresh) { state.notice = out.message; sync({ fresh: true }); releaseOrderButton(); return; }
+      showFailed(out.message || i18n.declined, out.failed ? 'new_order' : 'check_status');
+    }).catch(function (e) { setBusy(false); setError((e && e.message) || i18n.declined); releaseOrderButton(); });
   }
 
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
