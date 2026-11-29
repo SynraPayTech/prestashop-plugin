@@ -110,6 +110,41 @@
       .then(function (r) { return r.json().catch(function () { return { ok: false, status: 'error', error: 'The store did not answer (HTTP ' + r.status + ').' }; }); });
   }
 
+  /* Apple's button is drawn only where the customer can use it (never on Android, never without
+     Apple Pay on the device): the "or" line and the option's name follow what is really drawn. */
+  var appleTimer = null, appleWatched = null;
+  // PrestaShop's own label for this option: <label for="payment-option-N"><span>name</span>...</label>.
+  function titleEl() {
+    var box = $('synra-pay-hs'), wrap = box && box.closest ? box.closest('[id$="-additional-information"]') : null;
+    if (!wrap) return null;
+    var label = d.querySelector('label[for="' + wrap.id.replace(/-additional-information$/, '') + '"]');
+    return label ? label.querySelector('span') : null;
+  }
+  function appleShown(shown) {
+    if (appleTimer) { clearTimeout(appleTimer); appleTimer = null; }
+    var el = titleEl(), name = shown ? cfg.titleApple : cfg.titleCards;
+    if (el && name) el.textContent = name;
+  }
+  function appleSee() {
+    var a = $('synra-pay-apple'), or = $('synra-pay-or'), has = !!(a && a.children.length);
+    if (or) or.style.display = has ? 'flex' : 'none';
+    if (has) appleShown(true);
+  }
+  function appleWatch() {
+    var a = $('synra-pay-apple');
+    if (!a || a === appleWatched || typeof w.MutationObserver !== 'function') return;
+    appleWatched = a;
+    new w.MutationObserver(appleSee).observe(a, { childList: true });
+  }
+  /* The session's answer: Apple Pay was offered (its button is due) or not. */
+  function appleExpected(offered) {
+    appleWatch();
+    if (!offered) { appleShown(false); return; }
+    if (appleTimer) clearTimeout(appleTimer);
+    appleTimer = setTimeout(function () { appleTimer = null; var a = $('synra-pay-apple'); if (!a || !a.children.length) appleShown(false); }, 10000);
+    appleSee();
+  }
+
   /* Open (or re-open) the session for this cart and mount SynraPay's fields. */
   function sync(opts) {
     opts = opts || {};
@@ -163,7 +198,9 @@
             return Promise.resolve(true);
           };
         }
+        appleWatch();
         state.fields = HS.mount(options);
+        appleExpected(!!options.applePay);
       });
     }).catch(function (e) { setError(e.message); });
   }

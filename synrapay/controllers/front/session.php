@@ -124,6 +124,13 @@ class SynrapaySessionModuleFrontController extends SynrapayAbstractModuleFrontCo
             if (is_array($method) && isset($method['method']) && $method['method'] === 'applepay') { $apple_pay = $method; break; }
         }
 
+        // Remembered for the option's name, which the checkout lists before any session is open.
+        try {
+            $this->module->rememberApple($apple_pay !== null);
+        } catch (\Throwable $e) {
+            // The name is a nicety: never a reason for the session to fail.
+        }
+
         $this->json([
             'ok'              => true,
             'clientToken'     => $data['client_token'],

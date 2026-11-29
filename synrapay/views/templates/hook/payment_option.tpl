@@ -5,11 +5,12 @@
 *}
 <div class="synra-pay-hs" id="synra-pay-hs" data-synra-mount>
   <div class="synra-pay-head">
-    <small class="text-muted">{$synrapay_description|escape:'html':'UTF-8'}</small>
     {if $synrapay_test}<span class="synra-pay-test">Test mode</span>{/if}
   </div>
   {* Apple's own button, drawn by hosted-session.js only where the customer can use it. *}
-  <div class="synra-pay-apple" id="synra-pay-apple" style="margin-bottom:14px"></div>
+  <div class="synra-pay-apple" id="synra-pay-apple"></div>
+  {* "or", between Apple's button and the card form: shown only while the button is. *}
+  <div class="synra-pay-or" id="synra-pay-or" aria-hidden="true"><i></i><span>{$synrapay_or|escape:'html':'UTF-8'}</span><i></i></div>
   <div class="synra-pay-mount" id="synra-pay-mount">
     <div id="synra-pay-skeleton" aria-hidden="true">
       <span class="synra-pay-sk synra-pay-sk-label"></span><span class="synra-pay-sk synra-pay-sk-field"></span>
