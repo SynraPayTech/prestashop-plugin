@@ -115,9 +115,19 @@ class SynrapaySessionModuleFrontController extends SynrapayAbstractModuleFrontCo
             return;
         }
 
+        // Apple Pay, when SynraPay offers it for this order (the account has it and
+        // this shop's domain is verified): the entry hosted-session.js draws
+        // Apple's button from. Handed on as it came; null when not offered.
+        $apple_pay = null;
+        $methods = isset($data['alternative_methods']) && is_array($data['alternative_methods']) ? $data['alternative_methods'] : [];
+        foreach ($methods as $method) {
+            if (is_array($method) && isset($method['method']) && $method['method'] === 'applepay') { $apple_pay = $method; break; }
+        }
+
         $this->json([
             'ok'              => true,
             'clientToken'     => $data['client_token'],
+            'applePay'        => $apple_pay,
             'sdkUrl'          => $client->sdkUrl(),
             'expiresAt'       => isset($data['expires_at']) ? $data['expires_at'] : null,
             'sessionId'       => isset($data['session_id']) ? $data['session_id'] : null,
