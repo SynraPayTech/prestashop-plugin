@@ -36,7 +36,7 @@ class SynraPay extends PaymentModule
     {
         $this->name = 'synrapay';
         $this->tab = 'payments_gateways';
-        $this->version = '1.0.7';
+        $this->version = '1.0.8';
         $this->author = 'SynraPay';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '8.0.2', 'max' => _PS_VERSION_];
