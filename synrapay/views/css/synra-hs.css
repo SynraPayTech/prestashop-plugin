@@ -6,6 +6,8 @@
 .synra-pay-hs .synra-pay-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .synra-pay-hs .synra-pay-test { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
 .synra-pay-hs .synra-pay-mount { min-height: 150px; position: relative; }
+.synra-pay-hs .synra-pay-or { display: none; align-items: center; gap: 12px; margin: 14px 0; color: #6b7280; font-size: 13px; line-height: 1; }
+.synra-pay-hs .synra-pay-or i { flex: 1 1 auto; height: 1px; background: #d1d5db; }
 .synra-pay-hs .synra-pay-sk { display: block; background: linear-gradient(90deg, #eef0f4 25%, #f7f8fa 37%, #eef0f4 63%); background-size: 400% 100%; animation: synra-sh 1.4s infinite; border-radius: 6px; margin-bottom: 10px; }
 .synra-pay-hs .synra-pay-sk-label { width: 36%; height: 12px; }
 .synra-pay-hs .synra-pay-sk-field { height: 44px; margin-bottom: 14px; }

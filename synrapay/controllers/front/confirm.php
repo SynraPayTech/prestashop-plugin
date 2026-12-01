@@ -69,7 +69,7 @@ class SynrapayConfirmModuleFrontController extends SynrapayAbstractModuleFrontCo
             $this->json(['ok' => false, 'status' => 'failed', 'error' => $reason]);
             return;
         }
-        if ($frame_ok && SynraPayDirectClient::evidence($data)) {
+        if (($frame_ok && SynraPayDirectClient::evidence($data)) || SynraPayDirectClient::approvedAwaiting($data)) {
             // Approved at the gateway, final settlement pending at SynraPay: do not keep the customer
             // waiting. The order is placed in "Awaiting SynraPay confirmation"; webhook / recheck finish it.
             $id_order = $this->module->settleAwaiting($cart, $link, $data);

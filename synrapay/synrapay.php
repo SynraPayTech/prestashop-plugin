@@ -36,7 +36,7 @@ class SynraPay extends PaymentModule
     {
         $this->name = 'synrapay';
         $this->tab = 'payments_gateways';
-        $this->version = '1.0.6';
+        $this->version = '1.0.7';
         $this->author = 'SynraPay';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '8.0.2', 'max' => _PS_VERSION_];
@@ -528,6 +528,8 @@ class SynraPay extends PaymentModule
             'sessionUrl' => $this->context->link->getModuleLink($this->name, 'session', [], true),
             'confirmUrl' => $this->context->link->getModuleLink($this->name, 'confirm', [], true),
             'sdkUrl'     => SynraPayDirectClient::ENVS[$this->env()]['sdk'],
+            'titleCards' => $this->l('Credit / Debit card'),
+            'titleApple' => $this->l('Apple Pay / Cards'),
             'i18n'       => [
                 'processing' => $this->l('Processing your payment…'),
                 'confirming' => $this->l('Confirming your payment…'),
@@ -558,17 +560,42 @@ class SynraPay extends PaymentModule
         }
         $this->context->smarty->assign([
             'synrapay_test'        => $this->env() !== 'live',
-            'synrapay_description' => $this->l('Pay securely online using your credit or debit card through SynraPay.'),
+            'synrapay_or'          => $this->l('or'),
             'synrapay_secure'      => $this->l('Your card details are entered in SynraPay\'s secure frame and are never seen by this store. Payments processed by SynraPay.'),
             'synrapay_confirm_url' => $this->context->link->getModuleLink($this->name, 'confirm', [], true),
         ]);
         $option = new PaymentOption();
         $option->setModuleName($this->name)
-            ->setCallToActionText($this->l('Credit / Debit card'))
+            ->setCallToActionText($this->methodTitle())
             ->setLogo(Media::getMediaPath(_PS_MODULE_DIR_ . $this->name . '/logo.png'))
             ->setAdditionalInformation($this->context->smarty->fetch('module:' . $this->name . '/views/templates/hook/payment_option.tpl'))
             ->setForm($this->context->smarty->fetch('module:' . $this->name . '/views/templates/hook/payment_form.tpl'));
         return [$option];
+    }
+
+    /* ── the option's name follows what the customer can pay with ───────────── */
+
+
+    /**
+     * "Apple Pay / Cards" when SynraPay offered Apple Pay the last time a session
+     * was opened here (rememberApple) and this is not an Android device, where
+     * Apple Pay never runs; "Credit / Debit card" otherwise. The page then
+     * follows what is really drawn (views/js/synra-hs.js).
+     */
+    public function methodTitle()
+    {
+        $ua      = isset($_SERVER['HTTP_USER_AGENT']) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
+        $offered = (string) Configuration::get('SYNRAPAY_APPLE_OFFERED') === '1' && stripos($ua, 'android') === false;
+        return $offered ? $this->l('Apple Pay / Cards') : $this->l('Credit / Debit card');
+    }
+
+    /** Keep SynraPay's last answer on Apple Pay. Written only when it changes. */
+    public function rememberApple($offered)
+    {
+        $now = $offered ? '1' : '0';
+        if ((string) Configuration::get('SYNRAPAY_APPLE_OFFERED') !== $now) {
+            Configuration::updateValue('SYNRAPAY_APPLE_OFFERED', $now);
+        }
     }
 
     public function checkCurrency(Cart $cart)
